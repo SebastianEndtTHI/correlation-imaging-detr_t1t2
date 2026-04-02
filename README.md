@@ -1,19 +1,17 @@
-# Detection Transformer for Direction-Aware Diffusion-Diffusion Correlation MRI
+# Detection Transformer for T1-T2 Correlation MRI
 
-Conventional MR imaging is limited by the spatial resolution defined by the voxel size of the scan. This means that with standard acquisition techniques, tissue structure can only be determined up to a certain level of accuracy. While a voxel in an MR scan outputs only a single measurement value, this value is actually composed of the sum of signals from the different compartments contained within it. Correlation imaging attempts to reconstruct these partial signals as an inverse problem and thus quantify the microstructure of the tissue. By using diffusion-dependent parameters, directional differences between compartments can also be identified, which can help to determine the course of nerve fibers more accurately.
+Conventional MR imaging is limited by the spatial resolution defined by the voxel size of the scan. This means that with standard acquisition techniques, tissue structure can only be determined up to a certain level of accuracy. While a voxel in an MR scan outputs only a single measurement value, this value is actually composed of the sum of signals from the different compartments contained within it. Correlation imaging attempts to reconstruct these partial signals as an inverse problem and thus quantify the microstructure of the tissue.
 
-In this work, we show how a deep learning approach can be used to reconstruct these compartments on the diffusion-imaging level in the form of correlation spectra. Using a model based on a Detection Transformer [1], possible compartment sets for a voxel are predicted and evaluated by an additional existence predictor integrated into the model. We demonstrate that it is fundamentally possible to reconstruct an arbitrary number of compartments within a voxel using the same model, without having to specify the number in advance. With the proposed pipeline, it is also possible to adapt the architecture easily to different measurement protocols without modifying the underlying model structure.
+In this work, we show how a deep learning approach can be used to reconstruct these compartments in the form of T1-T2 correlation spectra. Using a model based on a Detection Transformer [1], possible compartment sets for a voxel are predicted and evaluated by an additional existence predictor integrated into the model. Code is based on work of Schlund et al. [2]
 
 <p align="center">
   <img src="./figures/model_input.svg" alt="Architecture diagram" />
 </p>
 
-This repository provides a full deep-learning pipeline for predicting 
-diffusion MRI (dMRI) microstructure compartments using a DETR-inspired 
-transformer architecture.  
+This repository provides a full deep-learning pipeline for predicting MRI microstructure compartments based on T1-T2 correlation using a DETR-inspired transformer architecture.  
 It includes:
 
-- a transformer-based model (`DWI_DETR`)
+- a transformer-based model (`T1T2_DETR`)
 - a Hungarian-matching loss for multi-compartment regression
 - a complete training and evaluation script
 - utilities for logging, data loading, and warm-up scheduling
@@ -27,9 +25,8 @@ to train, evaluate, and extend transformer architectures for correlation spectru
 
 - **Transformer-based architecture** for multi-query compartment detection  
 - **Hungarian matching loss** computing costs of  
-  - Mean diffusivity (MD)  
-  - Fractional anisotropy (FA)  
-  - Direction vectors (x, y, z)  
+  - T1 relaxation rate (T1)  
+  - T2 relaxation rate (T2)  
   - Compartment weights  
   - Existence query score  
 - **Flexible configuration** via `argparse`  
@@ -44,19 +41,19 @@ to train, evaluate, and extend transformer architectures for correlation spectru
 ```bash
 │
 ├── datagen/
-│   └── dtigenerator.py       # Signal & ground truth generation pipeline
+│   └── datagenerator.py      # Signal & ground truth generation pipeline
 │   └── main.py               # Dataset generator
 │
-├── dataset/
-│   └── dataset_1k_c2_big.csv # Examples for generated datasets
-│
-├── dataset/                  # Visualizations of prediction examples and the network architecture
+├── data/
+│   └── multi_compartment_dataset.csv # Examples for generated datasets
 │
 ├── training/
 │   └── main.py               # Training & evaluation pipeline
 │   └── dl_models.py          # Transformer model definition
 │   └── match_loss.py         # Hungarian matching loss implementation
-│   └── train_utils.py        # Training utilities (loader, scheduler, etc.)
+│   └── trainutils.py         # Training utilities (loader, scheduler, etc.)
+│
+├── requirements.txt          # Package requirements
 │
 └── README.md                 # (this file)
 ```
@@ -75,10 +72,8 @@ Training and test data must be stored as NumPy files or tensors in the format
 expected by Train_Utils.get_data():
 
 ```markdown
-dataset/
-    dataset_1k_c2_big.csv
-    dataset_1k_c3_big.csv
-    dataset_1k_c2_small.csv
+data/
+    multi_compartment_dataset.csv
     ...
 ```
 
@@ -140,9 +135,8 @@ python main.py \
 The Hungarian loss allows flexible weighting of sub-tasks:
 ```bash
 python main.py \
-    --md_loss_weight 5.0 \
-    --fa_loss_weight 2.0 \
-    --dir_loss_weight 0.5 \
+    --t1_loss_weight 5.0 \
+    --t2_loss_weight 2.0 \
     --wt_loss_weight 1.0 \
     --no_obj_weight 0.01
 ```
@@ -157,9 +151,8 @@ The architecture consists of:
 - Learned queries for compartment prediction
 
 Output layers producing:
-- MD
-- FA
-- direction vector (x, y, z)
+- T1
+- T2
 - compartment weight
 - existence score
 
@@ -174,9 +167,8 @@ Loss curves and detailed metrics can be extracted from log dictionary with this 
 ```nginx
 train_loss
 test_loss
-test_loss_md
-test_loss_fa
-test_loss_di
+test_loss_t1
+test_loss_t2
 test_loss_wt
 test_loss_extnc
 ```
@@ -184,3 +176,4 @@ test_loss_extnc
 
 ## References
 [1] N. Carion, F. Massa, G. Synnaeve, N. Usunier, A. Kirillov, and S. Zagoruyko, “End-to-End Object Detection with Transformers,” Lecture Notes in Computer Science, 2020. doi: 10.1007/978-3-030-58452-8_13.
+[2] J. Schlund, S. Endt, and M. I. Menzel. "A deep learning approach for direction-aware diffusion-diffusion correlation imaging." European Society for Magnetic Resonance in Medicine and Biology (ESMRMB), 41st Annual Scientific Meeting. Magnetic Resonance Materials in Physics, Biology and Medicine, 2025. doi: 10.1007/s10334-025-01300-z.

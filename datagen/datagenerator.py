@@ -64,7 +64,7 @@ class DataGenerator:
         super().__init__()
 
         # load scan protocol
-        ti_te_dict_file = os.path.join(os.path.dirname(__file__), "ti_te_dict.mat")
+        ti_te_dict_file = os.path.normpath(os.path.join(os.path.dirname(__file__), '../data/ti_te_dict.mat'))
         self.ti_te_dict = sio.loadmat(ti_te_dict_file)
 
         # ranges for possible relaxation rates
