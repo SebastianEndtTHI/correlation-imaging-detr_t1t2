@@ -93,13 +93,8 @@ def main(args):
     test_data = setup.get_data(test_data_path, args.b_size, train=False)
 
     # loss dictionary with all components
-    losses = {}
-    losses["train_loss"] = []
-    losses["test_loss"] = []
-    losses["test_loss_t1"] = []
-    losses["test_loss_t2"] = []
-    losses["test_loss_wt"] = []
-    losses["test_loss_extnc"] = []
+    losses = {"train_loss": [], "test_loss": [], "test_loss_t1": [], "test_loss_t2": [], "test_loss_wt": [],
+              "test_loss_extnc": []}
 
     # check for auxiliary loss
     print("Auxiliary loss activated: ", args.aux_loss)
@@ -129,7 +124,7 @@ def main(args):
 
         # epoch information
         print(f"-{str(datetime.datetime.now())} " +
-              f"- Epoche: {epoch + 1:02d}/{args.epochs} " +
+              f"- Epoch: {epoch + 1:02d}/{args.epochs} " +
               f"- Train Loss: {ep_loss:.10f} " +
               f"- Test Loss: {test_losses[0]:.10f} " +
               f"- T1 Loss: {test_losses[1]:.10f} " +
@@ -145,7 +140,7 @@ def main(args):
 
     np.save(args.log_save_path, losses)
 
-    # calcualting train duration
+    # calculating train duration
     end = time.time()
     duration = end - start
     struct_time = time.strftime("%H:%M:%S", time.gmtime(duration))
@@ -156,7 +151,7 @@ def main(args):
 # code initialization
 if __name__ == '__main__':
     parser = argparse.ArgumentParser('DETR training and evaluation script', parents=[get_args_parser()])
-    args = parser.parse_args()
+    parserargs = parser.parse_args()
 
     # run training
-    main(args)
+    main(parserargs)

@@ -86,7 +86,7 @@ class HungarianLoss(nn.Module):
             all_true_idx.extend(col_idx)
             all_batch_idx.extend([b] * len(row_idx))
 
-        # laoding indices on gpu if defined
+        # loading indices on gpu if defined
         pred_indices = torch.tensor(all_pred_idx, device=device, dtype=torch.long)
         true_indices = torch.tensor(all_true_idx, device=device, dtype=torch.long)
         batch_indices = torch.tensor(all_batch_idx, device=device, dtype=torch.long)
@@ -127,11 +127,11 @@ class HungarianLoss(nn.Module):
                 batch_t2_losses[b] = weighted_t2[b_mask].mean()
                 batch_wt_losses[b] = weighted_wt[b_mask].mean()
 
-        # final loss summes up metrics' costs of found matches and existence score loss per sample
+        # final loss sums up metrics' costs of found matches and existence score loss per sample
         batch_losses = (batch_t1_losses + batch_t2_losses +
                         batch_wt_losses + self.exs_lmd * cls_loss)
 
-        # return avaerage losses of batch
+        # return average losses of batch
         loss = batch_losses.mean()
         t1_mean = batch_t1_losses.mean()
         t2_mean = batch_t2_losses.mean()

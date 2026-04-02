@@ -67,9 +67,11 @@ class DataGenerator:
         ti_te_dict_file = os.path.join(os.path.dirname(__file__), "ti_te_dict.mat")
         self.ti_te_dict = sio.loadmat(ti_te_dict_file)
 
-        # lambda 1 parameters in gm distribution 
+        # ranges for possible relaxation rates
         self.limits_t1 = [50.0, 3500.0]
         self.limits_t2 = [5.0, 400.0]
+
+        self.noise_level = args.noise_level
 
     def generate_voxel(self, n_comp: int):
 
@@ -113,8 +115,8 @@ class DataGenerator:
         signals, _, weight_list = get_multi_comp_signal(signal_list)
 
         # add gaussian noise to voxel signal
-        # noise = np.random.normal(0, self.noise_level, signals.shape)
-        # signals += noise
+        noise = np.random.normal(0, self.noise_level, signals.shape)
+        signals += noise
 
         # return voxel signal and metrics of each compartment
         return signals, t1_list, t2_list, weight_list

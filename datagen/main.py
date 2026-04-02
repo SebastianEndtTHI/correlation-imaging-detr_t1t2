@@ -14,6 +14,7 @@ def get_args_parser():
     # dataset
     parser.add_argument('--n_samples', default=100000, type=int, help="number of samples to generate.")
     parser.add_argument('--n_comp_list', nargs="+", default=[1, 2, 3, 4], type=int, help="list with possible numbers of compartments in a sample.")
+    parser.add_argument('--noise_level', default=0.01,  type=float, help="noise level for Gaussian noise on weighted signal sum")
 
     # save path
     parser.add_argument('--save_file_name', default="multi_compartment_dataset.csv", type=str)
@@ -75,7 +76,7 @@ def main(args):
 # code initialization
 if __name__ == '__main__':
     argparser = argparse.ArgumentParser('DETR training and evaluation script', parents=[get_args_parser()])
-    args = argparser.parse_args()
+    parserargs = argparser.parse_args()
 
     # run data generation
-    main(args)
+    main(parserargs)

@@ -18,7 +18,7 @@ class TrainUtils:
         self.aux_loss = args.aux_loss
         self.aux_m = args.aux_m
 
-    def train_model(self, train_data, epoch):
+    def train_model(self, train_data):
 
         # train one epoch
         epoch_loss = []
@@ -65,7 +65,6 @@ class TrainUtils:
         t2_test = []
         wt_test = []
         extnc_test = []
-        q_loss = []
 
         self.model.eval()
 
@@ -122,10 +121,10 @@ class TrainUtils:
 
         return dataloader
 
-    def train_epoch(self, train_data, test_data, epoch):
+    def train_epoch(self, train_data, test_data):
 
         # train one epoch
-        ep_loss = self.train_model(train_data, epoch)
+        ep_loss = self.train_model(train_data)
 
         # evaluation run
         losses = self.pred_model(test_data)
